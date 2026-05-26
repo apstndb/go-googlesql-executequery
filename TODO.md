@@ -30,7 +30,7 @@ into `unsupported.go` reason constants or commit messages.
 - [x] Add a usage example block to `cmd/execute_query/main.go`'s
       `usage` string (the upstream `kUsage` only shows the bare
       shape; readers benefit from a `--mode=parse "SELECT 1"` example).
-- [ ] Extend `usage` with the `--web [--port=<port>]` invocation shape
+- [x] Extend `usage` with the `--web [--port=<port>]` invocation shape
       (upstream `execute_query.cc` `kUsage`).
 
 ## Consistency and docs (post DESCRIBE / box / web review)

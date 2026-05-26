@@ -19,12 +19,14 @@ import (
 	"github.com/apstndb/go-googlesql-executequery/internal/webui"
 )
 
-const usage = "Usage: execute_query [flags] {<sql> | -}\n" +
+var usage = "Usage: execute_query [flags] {<sql> | - | --web [--port=<port>]}\n" +
 	"  reads SQL from the positional argument, from --sql_file, or stdin (when '-')\n" +
+	"  --web runs a local HTTP UI (default port " + fmt.Sprint(executequery.DefaultWebPort) + ")\n" +
 	"\n" +
 	"Examples:\n" +
 	"  execute_query --mode=parse \"SELECT 1\"\n" +
-	"  execute_query --mode=analyze --catalog=sample \"SELECT * FROM KeyValue\"\n"
+	"  execute_query --mode=analyze --catalog=sample \"SELECT * FROM KeyValue\"\n" +
+	"  execute_query --web --port=8080\n"
 
 func main() {
 	if err := run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr); err != nil {
