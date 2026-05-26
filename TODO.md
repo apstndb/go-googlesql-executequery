@@ -39,7 +39,7 @@ Partially supported flags (`--use_box_glyphs`, `--output_mode`) affect
 **DESCRIBE catalog output only** today; upstream help text still mentions
 resolved AST and execute result tables verbatim.
 
-- [ ] README: document supported modes, DESCRIBE, `--web`, and
+- [x] README: document supported modes, DESCRIBE, `--web`, and
       partially wired flags (not "every non-default flag errors").
 - [ ] AGENTS.md flag policy: add a third category — **partially wired**
       (DESCRIBE-only today for `--output_mode` and `--use_box_glyphs`).

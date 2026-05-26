@@ -30,11 +30,29 @@ of the upstream tool's six modes today:
 | `explain`   | not supported (no reference evaluator exposed by `go-googlesql`) |
 | `execute`   | not supported (no reference evaluator exposed by `go-googlesql`) |
 
-Every upstream `execute_query` flag is recognised by the CLI; flags
-that depend on the unsupported modes return a structured error rather
-than `flag provided but not defined`. The Go source-code declaration
-of each unsupported flag carries a comment explaining what it does in
-upstream, why it cannot be honoured today, and what change unblocks it.
+Every upstream `execute_query` flag is recognised by the CLI. Flags
+that depend on unsupported modes (execute, explain, unanalyze, and
+evaluator-only options) return a structured error rather than
+`flag provided but not defined`. A few flags are **partially wired**
+today — they affect catalog `DESCRIBE` output only, not parse/analyze
+or execute result tables:
+
+| Flag | Scope in this port |
+|------|--------------------|
+| `--output_mode=box\|json` | `DESCRIBE` only (`json` for other statements is rejected) |
+| `--use_box_glyphs` | `DESCRIBE` box drawing (Unicode default; `false` → ASCII) |
+
+Catalog-backed `DESCRIBE` works with `--catalog=sample`, `tpch`, or
+`tpch_graph` (the latter needs
+`--enabled_language_features=ALL_MINUS_DEV,+FEATURE_ROW_TYPE`).
+
+The `--web` flag runs a local HTTP UI (`--port` defaults to `8080`).
+Parse, unparse, and analyze are available in the browser; execute and
+explain remain unsupported in both CLI and web UI.
+
+Unsupported flags carry a comment (and `--help` suffix) explaining what
+they do upstream, why they cannot be honoured today, and what change
+unblocks them. See `unsupported.go` and `AGENTS.md`.
 
 ## Versioning
 
@@ -51,6 +69,7 @@ mise run build                     # produces bin/execute_query
 bin/execute_query --mode=parse 'SELECT 1+1'
 bin/execute_query --mode=analyze --catalog=tpch 'SELECT count(*) FROM Orders'
 bin/execute_query --catalog=tpch 'DESCRIBE Orders'
+bin/execute_query --web --port=8080   # local UI at http://localhost:8080
 ```
 
 `mise run ci` runs lint, tests, and build.
