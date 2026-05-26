@@ -29,6 +29,8 @@ type registeredFlags struct {
 	useBoxGlyphsExplicit bool
 	useBoxGlyphs         bool
 
+	outputMode string // partially wired: DESCRIBE catalog output only
+
 	web          bool
 	port         int
 	portExplicit bool
@@ -38,7 +40,6 @@ type registeredFlags struct {
 	tableSpec                           string
 	descriptorPool                      string
 	targetSyntax                        string
-	outputMode                          string
 	evaluatorMaxValueByteSize           int64
 	evaluatorMaxValueByteSizeExplicit   bool
 	evaluatorMaxIntermediateByteSize    int64
@@ -109,6 +110,8 @@ func registerFlags(fs *flag.FlagSet) *registeredFlags {
 		}
 		return nil
 	})
+	// Partially wired: box/json affect DESCRIBE catalog output only.
+	fs.StringVar(&rf.outputMode, "output_mode", "", helpOutputMode)
 
 	fs.BoolVar(&rf.web, "web", false, helpWeb)
 	fs.Func("port", helpPort, func(v string) error {
@@ -125,10 +128,8 @@ func registerFlags(fs *flag.FlagSet) *registeredFlags {
 	fs.StringVar(&rf.importPath, "import_path", "", unsupportedHelp(helpImportPath, executequery.ReasonFlagImportPath))
 	fs.StringVar(&rf.tableSpec, "table_spec", "", unsupportedHelp(helpTableSpec, executequery.ReasonFlagTableSpec))
 	// descriptor_pool / target_syntax default to "" (unset).
-	// output_mode defaults to ""; Validate accepts empty, box, json.
 	fs.StringVar(&rf.descriptorPool, "descriptor_pool", "", unsupportedHelp(helpDescriptorPool, executequery.ReasonFlagDescriptorPool))
 	fs.StringVar(&rf.targetSyntax, "target_syntax", "", unsupportedHelp(helpTargetSyntax, executequery.ReasonFlagTargetSyntax))
-	fs.StringVar(&rf.outputMode, "output_mode", "", helpOutputMode)
 
 	fs.Func("evaluator_max_value_byte_size", unsupportedHelp(helpEvaluatorMaxValueByteSize, executequery.ReasonFlagEvaluatorMaxValue), func(v string) error {
 		rf.evaluatorMaxValueByteSizeExplicit = true
@@ -256,6 +257,13 @@ func (rf *registeredFlags) toConfig() (executequery.Config, error) {
 		v := rf.port
 		cfg.Port = &v
 	}
+	if rf.useBoxGlyphsExplicit {
+		v := rf.useBoxGlyphs
+		cfg.UseBoxGlyphs = &v
+	}
+	if rf.outputMode != "" {
+		cfg.OutputMode = rf.outputMode
+	}
 
 	// --- Unsupported sinks: populate so Validate() picks them up ---
 
@@ -270,13 +278,6 @@ func (rf *registeredFlags) toConfig() (executequery.Config, error) {
 	}
 	if rf.targetSyntax != "" {
 		cfg.TargetSyntax = rf.targetSyntax
-	}
-	if rf.useBoxGlyphsExplicit {
-		v := rf.useBoxGlyphs
-		cfg.UseBoxGlyphs = &v
-	}
-	if rf.outputMode != "" {
-		cfg.OutputMode = rf.outputMode
 	}
 	if rf.evaluatorMaxValueByteSizeExplicit {
 		v := rf.evaluatorMaxValueByteSize

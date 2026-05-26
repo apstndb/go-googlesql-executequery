@@ -47,7 +47,7 @@ resolved AST and execute result tables verbatim.
       unsupported flag carries `(NOT SUPPORTED ...)`.
 - [x] `unsupported.go`: tighten `ReasonFlagOutputMode*` strings to say
       box/json are DESCRIBE-only; textproto/json-for-analyze still blocked.
-- [ ] `cmd/execute_query/register.go`: move `output_mode` out of the
+- [x] `cmd/execute_query/register.go`: move `output_mode` out of the
       "Unsupported sinks" comment block; group supported partial flags.
 - [ ] `defaultWebPort` constant (8080) shared by CLI and docs comments.
 - [ ] DESCRIBE missing object: match upstream `INVALID_ARGUMENT` error
