@@ -41,7 +41,7 @@ resolved AST and execute result tables verbatim.
 
 - [x] README: document supported modes, DESCRIBE, `--web`, and
       partially wired flags (not "every non-default flag errors").
-- [ ] AGENTS.md flag policy: add a third category — **partially wired**
+- [x] AGENTS.md flag policy: add a third category — **partially wired**
       (DESCRIBE-only today for `--output_mode` and `--use_box_glyphs`).
 - [ ] `cmd/execute_query/flags.go` file header: stop claiming every
       unsupported flag carries `(NOT SUPPORTED ...)`.

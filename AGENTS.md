@@ -70,12 +70,21 @@ When adding new modes, mirror the C++ `ExecuteQuery` dispatcher in
 
 ## Flag policy
 
-Every C++ `execute_query` flag is either:
+Every C++ `execute_query` flag falls into one of three categories:
 
-- **fully wired** to `AnalyzerOptions` / `LanguageOptions`; or
-- **defined and rejected** when set to a non-default value.
+- **fully wired** — mapped to `AnalyzerOptions` / `LanguageOptions`,
+  CLI-only behaviour (`--web`, `--port`), or another supported code
+  path with no `ErrUnsupportedFlag` at validation time;
+- **partially wired** — honoured for a subset of upstream behaviour
+  only. Keep upstream `--help` verbatim; document the Go-port scope
+  in README, `unsupported.go` reason strings (for the still-blocked
+  cases), and code comments at the call site. Today:
+  `--output_mode=box|json` and `--use_box_glyphs` apply to catalog
+  `DESCRIBE` output only (not parse/analyze JSON or execute tables);
+- **defined and rejected** when set to a non-default value — returns
+  `ErrUnsupportedFlag` from `Config.Validate()` or `Run()`.
 
-Each unsupported flag has a Go source-code comment block at its
+Each rejected flag has a Go source-code comment block at its
 declaration (in `cmd/execute_query/flags.go` or `unsupported.go`)
 documenting:
 
@@ -84,11 +93,14 @@ documenting:
 3. what upstream change unblocks it.
 
 The same prose is exposed as the runtime error suffix and as the
-`--help` annotation, via a per-flag `unsupportedReason*` constant.
+`--help` annotation for rejected flags, via a per-flag `ReasonFlag*`
+constant.
 
 CLI help text is **verbatim** from the upstream `ABSL_FLAG(...)`
-declarations. Do not paraphrase. When upstream changes a help
-string, update the constant and the submodule pin together.
+declarations. Do not paraphrase partial-scope limits into `--help`;
+document those in README / reason strings instead. When upstream
+changes a help string, update the constant and the submodule pin
+together.
 
 ## Catalogs
 
