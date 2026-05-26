@@ -55,7 +55,7 @@ resolved AST and execute result tables verbatim.
 - [x] Web UI: wire `UseBoxGlyphs` / `OutputMode` from form (or document
       CLI-only).
 - [x] `writer.go`: fix `Described` comment (DESCRIBE-only, not execute).
-- [ ] `--port` without `--web`: warn or reject (upstream ignores silently).
+- [x] `--port` without `--web`: warn or reject (upstream ignores silently).
 - [ ] Tests: DESCRIBE not-found parity; `--output_mode=box` on analyze
       (document no-op or reject); optional upstream golden for `DESCRIBE Orders`.
 

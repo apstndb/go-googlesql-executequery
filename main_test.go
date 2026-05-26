@@ -50,8 +50,8 @@ func TestConfigValidateWebPort(t *testing.T) {
 	}
 	ignored := 9999
 	cfgNoWeb := executequery.Config{Web: false, Port: &ignored}
-	if err := cfgNoWeb.Validate(); err != nil {
-		t.Fatalf("--port without --web should still validate (upstream ignores port): %v", err)
+	if err := cfgNoWeb.Validate(); err == nil {
+		t.Fatal("expected error for --port without --web")
 	}
 }
 

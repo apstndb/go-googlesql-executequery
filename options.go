@@ -113,6 +113,9 @@ func (c *Config) Validate() error {
 			return fmt.Errorf("invalid --port %d: must be between 1 and 65535", p)
 		}
 	}
+	if c.Port != nil && !c.Web {
+		return fmt.Errorf("--port only applies with --web")
+	}
 	return nil
 }
 
