@@ -56,8 +56,9 @@ resolved AST and execute result tables verbatim.
       CLI-only).
 - [x] `writer.go`: fix `Described` comment (DESCRIBE-only, not execute).
 - [x] `--port` without `--web`: warn or reject (upstream ignores silently).
-- [ ] Tests: DESCRIBE not-found parity; `--output_mode=box` on analyze
+- [x] Tests: DESCRIBE not-found parity; `--output_mode=box` on analyze
       (document no-op or reject); optional upstream golden for `DESCRIBE Orders`.
+- [ ] Optional: corpus golden for full upstream `DESCRIBE Orders` box output.
 
 ## v0.2+ feature unlocks (gated on upstream)
 

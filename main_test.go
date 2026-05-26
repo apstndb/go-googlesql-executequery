@@ -226,6 +226,21 @@ func TestRunDescribeJSONMode(t *testing.T) {
 	}
 }
 
+func TestRunOutputModeBoxNonDescribeIsNoOp(t *testing.T) {
+	t.Parallel()
+	cfg := executequery.Config{
+		Modes:      []executequery.Mode{executequery.ModeAnalyze},
+		OutputMode: "box",
+	}
+	w := &captureWriter{}
+	if err := executequery.Run(context.Background(), "SELECT 1", cfg, w); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if len(w.resolved) == 0 {
+		t.Fatal("expected analyze output with --output_mode=box on non-DESCRIBE (no-op)")
+	}
+}
+
 func TestRunOutputModeJSONRequiresDescribe(t *testing.T) {
 	t.Parallel()
 	cfg := executequery.Config{

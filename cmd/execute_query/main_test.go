@@ -85,6 +85,17 @@ func TestCLIDescribeTPCHAsciiBoxGlyphs(t *testing.T) {
 	}
 }
 
+func TestCLIDescribeNotFound(t *testing.T) {
+	bin := buildBinary(t)
+	_, stderr, code := runBinary(t, bin, "--catalog=tpch", "DESCRIBE NoSuchTable")
+	if code == 0 {
+		t.Fatalf("expected non-zero exit for missing DESCRIBE object (stderr=%q)", stderr)
+	}
+	if !strings.Contains(stderr, "Object not found") {
+		t.Errorf("stderr should mention object not found: %q", stderr)
+	}
+}
+
 func TestCLIExecuteRejected(t *testing.T) {
 	bin := buildBinary(t)
 	_, stderr, code := runBinary(t, bin, "--mode=execute", "SELECT 1")
