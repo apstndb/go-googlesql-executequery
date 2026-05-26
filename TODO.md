@@ -30,6 +30,34 @@ into `unsupported.go` reason constants or commit messages.
 - [x] Add a usage example block to `cmd/execute_query/main.go`'s
       `usage` string (the upstream `kUsage` only shows the bare
       shape; readers benefit from a `--mode=parse "SELECT 1"` example).
+- [ ] Extend `usage` with the `--web [--port=<port>]` invocation shape
+      (upstream `execute_query.cc` `kUsage`).
+
+## Consistency and docs (post DESCRIBE / box / web review)
+
+Partially supported flags (`--use_box_glyphs`, `--output_mode`) affect
+**DESCRIBE catalog output only** today; upstream help text still mentions
+resolved AST and execute result tables verbatim.
+
+- [ ] README: document supported modes, DESCRIBE, `--web`, and
+      partially wired flags (not "every non-default flag errors").
+- [ ] AGENTS.md flag policy: add a third category — **partially wired**
+      (DESCRIBE-only today for `--output_mode` and `--use_box_glyphs`).
+- [ ] `cmd/execute_query/flags.go` file header: stop claiming every
+      unsupported flag carries `(NOT SUPPORTED ...)`.
+- [ ] `unsupported.go`: tighten `ReasonFlagOutputMode*` strings to say
+      box/json are DESCRIBE-only; textproto/json-for-analyze still blocked.
+- [ ] `cmd/execute_query/register.go`: move `output_mode` out of the
+      "Unsupported sinks" comment block; group supported partial flags.
+- [ ] `defaultWebPort` constant (8080) shared by CLI and docs comments.
+- [ ] DESCRIBE missing object: match upstream `INVALID_ARGUMENT` error
+      instead of boxed "Object not found" success output.
+- [ ] Web UI: wire `UseBoxGlyphs` / `OutputMode` from form (or document
+      CLI-only).
+- [ ] `writer.go`: fix `Described` comment (DESCRIBE-only, not execute).
+- [ ] `--port` without `--web`: warn or reject (upstream ignores silently).
+- [ ] Tests: DESCRIBE not-found parity; `--output_mode=box` on analyze
+      (document no-op or reject); optional upstream golden for `DESCRIBE Orders`.
 
 ## v0.2+ feature unlocks (gated on upstream)
 
@@ -44,8 +72,10 @@ spell out the precise upstream change that unblocks each one.
 - [ ] `--mode=execute` and `--mode=explain`.
       Needs the reference evaluator (`PreparedQuery`,
       `PreparedStatement`, or equivalent) exposed by go-googlesql.
-      Unblocks `--output_mode=box`, `--use_box_glyphs`,
-      `--evaluator_*`, `--max_statements_to_execute` as a group.
+      Unblocks execute-mode `--output_mode=box`, full `--use_box_glyphs`
+      (resolved AST + result tables), `--evaluator_*`, and
+      `--max_statements_to_execute`. DESCRIBE-only box/json/glyphs are
+      already wired (see "Consistency and docs" above).
 - [ ] `--output_mode=textproto` / `json` for parse and analyze modes.
       Needs `Serialize(*Proto)` on AST and Resolved node types in
       go-googlesql, or a hand-rolled visitor (significant work).
@@ -55,6 +85,8 @@ spell out the precise upstream change that unblocks each one.
       registry) can be made available to the analyzer.
 - [ ] `--import_path` (IMPORT MODULE).
       Needs `ModuleFactory` exposed by go-googlesql.
+- [x] `--use_box_glyphs` for DESCRIBE box output (Unicode default;
+      `false` → ASCII `+`/`-`/`|` like upstream `kAsciiBoxGlyphs`).
 - [x] `--web` and `--port`.
       Basic HTTP UI shipped. Uses a hand-written `html/template` page
       (not the upstream CivetWeb/C++ templates) with a form for SQL,
