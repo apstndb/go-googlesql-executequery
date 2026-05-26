@@ -50,7 +50,7 @@ resolved AST and execute result tables verbatim.
 - [x] `cmd/execute_query/register.go`: move `output_mode` out of the
       "Unsupported sinks" comment block; group supported partial flags.
 - [x] `defaultWebPort` constant (8080) shared by CLI and docs comments.
-- [ ] DESCRIBE missing object: match upstream `INVALID_ARGUMENT` error
+- [x] DESCRIBE missing object: match upstream `INVALID_ARGUMENT` error
       instead of boxed "Object not found" success output.
 - [ ] Web UI: wire `UseBoxGlyphs` / `OutputMode` from form (or document
       CLI-only).

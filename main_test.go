@@ -166,6 +166,25 @@ func TestRunDescribe(t *testing.T) {
 	}
 }
 
+func TestRunDescribeNotFound(t *testing.T) {
+	t.Parallel()
+	cfg := executequery.Config{
+		Modes:       []executequery.Mode{executequery.ModeAnalyze},
+		CatalogName: "tpch",
+	}
+	w := &captureWriter{}
+	err := executequery.Run(context.Background(), "DESCRIBE NoSuchTable", cfg, w)
+	if err == nil {
+		t.Fatal("expected error for missing DESCRIBE object")
+	}
+	if !strings.Contains(err.Error(), "Object not found") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(w.desc) != 0 {
+		t.Fatalf("expected no DESCRIBE emit on error, got %d", len(w.desc))
+	}
+}
+
 func TestRunDescribeAsciiBoxGlyphs(t *testing.T) {
 	t.Parallel()
 	f := false

@@ -53,8 +53,7 @@ func describeIfApplicable(stmt googlesql.ASTStatementNode, schema *catalog.Schem
 	if t, ok := schema.FindTable(name); ok {
 		return true, emit(t.Format())
 	}
-	msg := fmt.Sprintf("Object %q not found in catalog %q", name, schema.Name)
-	return true, emit(msg)
+	return true, fmt.Errorf("INVALID_ARGUMENT: Object not found")
 }
 
 // describeJSONRows wraps plain DESCRIBE text like upstream execute_query
