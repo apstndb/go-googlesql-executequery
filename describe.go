@@ -45,8 +45,8 @@ func describeIfApplicable(stmt googlesql.ASTStatementNode, schema *catalog.Schem
 			}
 			return w.Described(s)
 		default:
-			// "" or "box": Unicode box like upstream default output_mode=box.
-			return w.Described(boxUnicodeSingleColumn("Describe", plain))
+			// "" or "box": match upstream output_mode=box glyph set from --use_box_glyphs.
+			return w.Described(boxSingleColumn("Describe", plain, describeUseUnicodeBoxGlyphs(cfg)))
 		}
 	}
 

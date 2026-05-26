@@ -26,13 +26,18 @@ type registeredFlags struct {
 	parseLocationRecordType  string
 	parameters               string
 
+	useBoxGlyphsExplicit bool
+	useBoxGlyphs         bool
+
+	web          bool
+	port         int
+	portExplicit bool
+
 	// Unsupported sinks (see executequery.ReasonFlag* for why).
 	importPath                          string
 	tableSpec                           string
 	descriptorPool                      string
 	targetSyntax                        string
-	useBoxGlyphsExplicit                bool
-	useBoxGlyphs                        bool
 	outputMode                          string
 	evaluatorMaxValueByteSize           int64
 	evaluatorMaxValueByteSizeExplicit   bool
@@ -42,9 +47,6 @@ type registeredFlags struct {
 	evaluatorScrambleExplicit           bool
 	maxStatementsToExecute              int64
 	maxStatementsExplicit               bool
-	web                                 bool
-	port                                int
-	portExplicit                        bool
 
 	// Go-port-specific.
 	cacheDir        string
@@ -95,18 +97,7 @@ func registerFlags(fs *flag.FlagSet) *registeredFlags {
 	fs.StringVar(&rf.parseLocationRecordType, "parse_location_record_type", rf.parseLocationRecordType, helpParseLocationRecordType)
 	fs.StringVar(&rf.parameters, "parameters", "", helpParameters)
 
-	// --- Unsupported sinks ---
-	// Each unsupported flag carries the upstream blocker (ReasonFlag*)
-	// in its help suffix and triggers an unsupported error from
-	// toConfig() when set to a non-default value.
-
-	fs.StringVar(&rf.importPath, "import_path", "", unsupportedHelp(helpImportPath, executequery.ReasonFlagImportPath))
-	fs.StringVar(&rf.tableSpec, "table_spec", "", unsupportedHelp(helpTableSpec, executequery.ReasonFlagTableSpec))
-	// descriptor_pool / target_syntax default to "" (unset).
-	// output_mode defaults to ""; Validate accepts empty, box, json.
-	fs.StringVar(&rf.descriptorPool, "descriptor_pool", "", unsupportedHelp(helpDescriptorPool, executequery.ReasonFlagDescriptorPool))
-	fs.StringVar(&rf.targetSyntax, "target_syntax", "", unsupportedHelp(helpTargetSyntax, executequery.ReasonFlagTargetSyntax))
-	fs.Func("use_box_glyphs", unsupportedHelp(helpUseBoxGlyphs, executequery.ReasonFlagUseBoxGlyphs), func(v string) error {
+	fs.Func("use_box_glyphs", helpUseBoxGlyphs, func(v string) error {
 		rf.useBoxGlyphsExplicit = true
 		switch strings.ToLower(strings.TrimSpace(v)) {
 		case "true", "1":
@@ -118,6 +109,25 @@ func registerFlags(fs *flag.FlagSet) *registeredFlags {
 		}
 		return nil
 	})
+
+	fs.BoolVar(&rf.web, "web", false, helpWeb)
+	fs.Func("port", helpPort, func(v string) error {
+		rf.portExplicit = true
+		_, err := fmt.Sscanf(v, "%d", &rf.port)
+		return err
+	})
+
+	// --- Unsupported sinks ---
+	// Each unsupported flag carries the upstream blocker (ReasonFlag*)
+	// in its help suffix and triggers an unsupported error from
+	// toConfig() when set to a non-default value.
+
+	fs.StringVar(&rf.importPath, "import_path", "", unsupportedHelp(helpImportPath, executequery.ReasonFlagImportPath))
+	fs.StringVar(&rf.tableSpec, "table_spec", "", unsupportedHelp(helpTableSpec, executequery.ReasonFlagTableSpec))
+	// descriptor_pool / target_syntax default to "" (unset).
+	// output_mode defaults to ""; Validate accepts empty, box, json.
+	fs.StringVar(&rf.descriptorPool, "descriptor_pool", "", unsupportedHelp(helpDescriptorPool, executequery.ReasonFlagDescriptorPool))
+	fs.StringVar(&rf.targetSyntax, "target_syntax", "", unsupportedHelp(helpTargetSyntax, executequery.ReasonFlagTargetSyntax))
 	fs.StringVar(&rf.outputMode, "output_mode", "", helpOutputMode)
 
 	fs.Func("evaluator_max_value_byte_size", unsupportedHelp(helpEvaluatorMaxValueByteSize, executequery.ReasonFlagEvaluatorMaxValue), func(v string) error {
@@ -145,12 +155,6 @@ func registerFlags(fs *flag.FlagSet) *registeredFlags {
 	fs.Func("max_statements_to_execute", unsupportedHelp(helpMaxStatementsToExecute, executequery.ReasonFlagMaxStatementsToExecute), func(v string) error {
 		rf.maxStatementsExplicit = true
 		_, err := fmt.Sscanf(v, "%d", &rf.maxStatementsToExecute)
-		return err
-	})
-	fs.BoolVar(&rf.web, "web", false, unsupportedHelp(helpWeb, executequery.ReasonFlagWeb))
-	fs.Func("port", unsupportedHelp(helpPort, executequery.ReasonFlagPort), func(v string) error {
-		rf.portExplicit = true
-		_, err := fmt.Sscanf(v, "%d", &rf.port)
 		return err
 	})
 
@@ -245,6 +249,14 @@ func (rf *registeredFlags) toConfig() (executequery.Config, error) {
 		cfg.Parameters = ps
 	}
 
+	if rf.web {
+		cfg.Web = true
+	}
+	if rf.portExplicit {
+		v := rf.port
+		cfg.Port = &v
+	}
+
 	// --- Unsupported sinks: populate so Validate() picks them up ---
 
 	if rf.importPath != "" {
@@ -281,13 +293,6 @@ func (rf *registeredFlags) toConfig() (executequery.Config, error) {
 	if rf.maxStatementsExplicit {
 		v := rf.maxStatementsToExecute
 		cfg.MaxStatementsToExecute = &v
-	}
-	if rf.web {
-		cfg.Web = true
-	}
-	if rf.portExplicit {
-		v := rf.port
-		cfg.Port = &v
 	}
 
 	if err := cfg.Validate(); err != nil {

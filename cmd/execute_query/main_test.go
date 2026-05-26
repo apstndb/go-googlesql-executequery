@@ -74,6 +74,17 @@ func TestCLIDescribeTPCH(t *testing.T) {
 	}
 }
 
+func TestCLIDescribeTPCHAsciiBoxGlyphs(t *testing.T) {
+	bin := buildBinary(t)
+	stdout, _, code := runBinary(t, bin, "--catalog=tpch", "--use_box_glyphs=false", "DESCRIBE Orders")
+	if code != 0 {
+		t.Fatalf("exit %d, stdout=%q", code, stdout)
+	}
+	if !strings.Contains(stdout, "O_ORDERKEY") || !strings.Contains(stdout, "+---") || strings.Contains(stdout, "┌") {
+		t.Errorf("stdout missing ASCII box / schema: %q", stdout)
+	}
+}
+
 func TestCLIExecuteRejected(t *testing.T) {
 	bin := buildBinary(t)
 	_, stderr, code := runBinary(t, bin, "--mode=execute", "SELECT 1")

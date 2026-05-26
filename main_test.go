@@ -36,6 +36,25 @@ func (c *captureWriter) FlushStatement(_ bool, _ string) error {
 	return nil
 }
 
+func TestConfigValidateWebPort(t *testing.T) {
+	t.Parallel()
+	bad := 99999
+	cfg := executequery.Config{Web: true, Port: &bad}
+	if err := cfg.Validate(); err == nil {
+		t.Fatal("expected error for out-of-range port with --web")
+	}
+	ok := 49152
+	cfgOK := executequery.Config{Web: true, Port: &ok}
+	if err := cfgOK.Validate(); err != nil {
+		t.Fatalf("valid port: %v", err)
+	}
+	ignored := 9999
+	cfgNoWeb := executequery.Config{Web: false, Port: &ignored}
+	if err := cfgNoWeb.Validate(); err != nil {
+		t.Fatalf("--port without --web should still validate (upstream ignores port): %v", err)
+	}
+}
+
 func TestRunSupportedModes(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -144,6 +163,27 @@ func TestRunDescribe(t *testing.T) {
 	}
 	if !strings.Contains(w.desc[0], "O_ORDERKEY") || !strings.Contains(w.desc[0], "┌") {
 		t.Errorf("describe output missing boxed TPCH schema: %s", w.desc[0])
+	}
+}
+
+func TestRunDescribeAsciiBoxGlyphs(t *testing.T) {
+	t.Parallel()
+	f := false
+	cfg := executequery.Config{
+		Modes:        []executequery.Mode{executequery.ModeAnalyze},
+		CatalogName:  "tpch",
+		UseBoxGlyphs: &f,
+	}
+	w := &captureWriter{}
+	if err := executequery.Run(context.Background(), "DESCRIBE Orders", cfg, w); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if len(w.desc) != 1 {
+		t.Fatalf("expected one DESCRIBE emit, got %d", len(w.desc))
+	}
+	out := w.desc[0]
+	if strings.Contains(out, "┌") || !strings.Contains(out, "+---") || !strings.Contains(out, "O_ORDERKEY") {
+		t.Errorf("expected ASCII box around TPCH schema: %s", out)
 	}
 }
 

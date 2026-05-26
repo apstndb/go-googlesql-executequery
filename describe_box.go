@@ -6,10 +6,11 @@ import (
 	"unicode/utf8"
 )
 
-// boxUnicodeSingleColumn renders inner text as one boxed column titled columnTitle,
-// matching the default --output_mode=box layout from upstream execute_query
-// (googlesql/tools/execute_query/output_query_result.cc: Unicode box glyphs).
-func boxUnicodeSingleColumn(columnTitle, inner string) string {
+// boxSingleColumn renders inner text as one boxed column titled columnTitle,
+// matching upstream execute_query --output_mode=box for DESCRIBE
+// (googlesql/tools/execute_query/output_query_result.cc: kUnicodeBoxGlyphs vs
+// kAsciiBoxGlyphs when --use_box_glyphs is false; kUnicodeBoxGlyphs when true).
+func boxSingleColumn(columnTitle, inner string, useUnicodeGlyphs bool) string {
 	inner = strings.TrimRight(inner, "\r\n")
 	lines := strings.Split(inner, "\n")
 	all := append([]string{columnTitle}, lines...)
@@ -19,27 +20,55 @@ func boxUnicodeSingleColumn(columnTitle, inner string) string {
 			mw = n
 		}
 	}
-	hBar := strings.Repeat("─", mw+2)
+
+	var horiz, vert, topLeft, topRight, sepLeft, sepRight, botLeft, botRight string
+	if useUnicodeGlyphs {
+		horiz = "─"
+		vert = "│"
+		topLeft, topRight = "┌", "┐"
+		sepLeft, sepRight = "├", "┤"
+		botLeft, botRight = "└", "┘"
+	} else {
+		horiz = "-"
+		vert = "|"
+		topLeft, topRight = "+", "+"
+		sepLeft, sepRight = "+", "+"
+		botLeft, botRight = "+", "+"
+	}
+
+	hBar := strings.Repeat(horiz, mw+2)
 	var b strings.Builder
-	b.WriteString("┌")
+	b.WriteString(topLeft)
 	b.WriteString(hBar)
-	b.WriteString("┐\n")
+	b.WriteString(topRight)
+	b.WriteByte('\n')
 	writeRow := func(line string) {
-		b.WriteString("│ ")
+		b.WriteString(vert)
+		b.WriteString(" ")
 		fmt.Fprintf(&b, "%-*s", mw, line)
-		b.WriteString(" │\n")
+		b.WriteString(" ")
+		b.WriteString(vert)
+		b.WriteByte('\n')
 	}
 	writeRow(columnTitle)
 	if len(lines) > 0 {
-		b.WriteString("├")
+		b.WriteString(sepLeft)
 		b.WriteString(hBar)
-		b.WriteString("┤\n")
+		b.WriteString(sepRight)
+		b.WriteByte('\n')
 		for _, line := range lines {
 			writeRow(line)
 		}
 	}
-	b.WriteString("└")
+	b.WriteString(botLeft)
 	b.WriteString(hBar)
-	b.WriteString("┘")
+	b.WriteString(botRight)
 	return b.String()
+}
+
+func describeUseUnicodeBoxGlyphs(cfg *Config) bool {
+	if cfg.UseBoxGlyphs == nil {
+		return true
+	}
+	return *cfg.UseBoxGlyphs
 }

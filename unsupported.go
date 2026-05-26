@@ -69,15 +69,6 @@ const ReasonModeExecute = "" +
 const ReasonFlagTargetSyntax = "" +
 	"--target_syntax only affects the unanalyze mode, which is not supported"
 
-// ReasonFlagUseBoxGlyphs: upstream's `--use_box_glyphs` toggles
-// Unicode box characters in resolved-AST and result-table output.
-//
-// Why unsupported: the result-table renderer is execute-only, and
-// the resolved-AST output we emit (via DebugString) is upstream's
-// own ASCII-only rendering — there is no glyph choice to make.
-const ReasonFlagUseBoxGlyphs = "" +
-	"--use_box_glyphs only affects the execute-mode result table, which is not supported"
-
 // ReasonFlagOutputModeFormat: non-default --output_mode values other than
 // `box` and `json` (notably `textproto`) or other unknown spellings.
 //
@@ -166,21 +157,6 @@ const ReasonFlagMaxStatementsToExecute = "" +
 // Unblocked when: go-googlesql exposes ModuleFactory.
 const ReasonFlagImportPath = "" +
 	"--import_path requires ModuleFactory, which go-googlesql does not expose"
-
-// ReasonFlagWeb: upstream's `--web` runs a local HTTP server with a
-// query-and-execute UI.
-//
-// Why unsupported: without execute mode the UI loses its primary
-// utility; not currently planned for this Go port.
-const ReasonFlagWeb = "" +
-	"--web is not implemented in this Go port (and would have limited value without execute mode)"
-
-// ReasonFlagPort: upstream's `--port` selects the local HTTP port
-// for `--web`.
-//
-// Why unsupported: tied to --web.
-const ReasonFlagPort = "" +
-	"--port only affects --web, which is not implemented"
 
 // Proto-binding note
 //

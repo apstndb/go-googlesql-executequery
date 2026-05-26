@@ -39,20 +39,26 @@ type Config struct {
 	Parameters                []QueryParameter
 	AllowUndeclaredParameters bool
 
+	// UseBoxGlyphs optionally overrides DESCRIBE box drawing (--use_box_glyphs).
+	// nil means upstream default (Unicode). See describeUseUnicodeBoxGlyphs.
+	UseBoxGlyphs *bool
+
+	// Web starts the CLI-local HTTP UI (--web). Port overrides the listen port
+	// (--port); nil means default 8080 (upstream FLAGS_port default).
+	Web  bool
+	Port *int
+
 	// Unsupported sinks. The CLI layer populates these so Run can
 	// surface a structured ErrUnsupportedFlag at validation time.
 	ImportPaths                         []string
 	TableSpecs                          []string
 	DescriptorPool                      string
 	TargetSyntax                        string
-	UseBoxGlyphs                        *bool
 	OutputMode                          string
 	EvaluatorMaxValueByteSize           *int64
 	EvaluatorMaxIntermediateByteSize    *int64
 	EvaluatorScrambleUndefinedOrderings *bool
 	MaxStatementsToExecute              *int64
-	Web                                 bool
-	Port                                *int
 }
 
 // Validate inspects cfg for unsupported flag values, returning the
@@ -68,9 +74,6 @@ func (c *Config) Validate() error {
 
 	if c.TargetSyntax != "" && c.TargetSyntax != "standard" {
 		return FlagUnsupportedError("target_syntax", ReasonFlagTargetSyntax)
-	}
-	if c.UseBoxGlyphs != nil {
-		return FlagUnsupportedError("use_box_glyphs", ReasonFlagUseBoxGlyphs)
 	}
 	if c.OutputMode != "" {
 		switch strings.ToLower(strings.TrimSpace(c.OutputMode)) {
@@ -100,6 +103,12 @@ func (c *Config) Validate() error {
 	}
 	if len(c.ImportPaths) != 0 {
 		return FlagUnsupportedError("import_path", ReasonFlagImportPath)
+	}
+	if c.Web && c.Port != nil {
+		p := *c.Port
+		if p < 1 || p > 65535 {
+			return fmt.Errorf("invalid --port %d: must be between 1 and 65535", p)
+		}
 	}
 	return nil
 }
