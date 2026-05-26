@@ -2,10 +2,9 @@ package main
 
 // Help text for every flag mirrors upstream's ABSL_FLAG declarations
 // in third_party/googlesql/googlesql/tools/execute_query/execute_query_tool.cc
-// verbatim. Each unsupported flag's help is suffixed with a
-// "(NOT SUPPORTED ...)" annotation drawn from
-// executequery.ReasonFlag* so users see the upstream-side blocker
-// inline in --help.
+// (and execute_query.cc for --web / --port) verbatim where the flag is
+// fully or partially wired. Rejected flags append a "(NOT SUPPORTED ...)"
+// suffix from executequery.ReasonFlag* via unsupportedHelp.
 
 // helpProductMode is verbatim from upstream's --product_mode flag.
 const helpProductMode = "" +
