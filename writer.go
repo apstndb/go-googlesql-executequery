@@ -26,8 +26,8 @@ type Writer interface {
 	// Resolved emits analyze-mode output (the resolved AST).
 	Resolved(debug string) error
 
-	// Described emits DESCRIBE output (boxed column layout matching upstream
-	// execute_query default output_mode=box for execute-style results).
+	// Described emits DESCRIBE catalog output (Unicode-boxed by default;
+	// ASCII when Config.UseBoxGlyphs is false). Not used for execute tables.
 	Described(text string) error
 
 	// StartStatement is called at the start of each statement.

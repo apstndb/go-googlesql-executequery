@@ -54,7 +54,7 @@ resolved AST and execute result tables verbatim.
       instead of boxed "Object not found" success output.
 - [x] Web UI: wire `UseBoxGlyphs` / `OutputMode` from form (or document
       CLI-only).
-- [ ] `writer.go`: fix `Described` comment (DESCRIBE-only, not execute).
+- [x] `writer.go`: fix `Described` comment (DESCRIBE-only, not execute).
 - [ ] `--port` without `--web`: warn or reject (upstream ignores silently).
 - [ ] Tests: DESCRIBE not-found parity; `--output_mode=box` on analyze
       (document no-op or reject); optional upstream golden for `DESCRIBE Orders`.
