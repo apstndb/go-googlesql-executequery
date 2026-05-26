@@ -7,6 +7,9 @@ import (
 	googlesql "github.com/goccy/go-googlesql"
 )
 
+// DefaultWebPort is upstream execute_query.cc FLAGS_port default for --web.
+const DefaultWebPort = 8080
+
 // Config carries the user's effective request to Run. The exported
 // fields mirror the upstream ExecuteQueryConfig surface plus the
 // flag-rejection slots required by the unsupported flags (CLI layer
@@ -44,7 +47,7 @@ type Config struct {
 	UseBoxGlyphs *bool
 
 	// Web starts the CLI-local HTTP UI (--web). Port overrides the listen port
-	// (--port); nil means default 8080 (upstream FLAGS_port default).
+	// (--port); nil means DefaultWebPort (upstream FLAGS_port default).
 	Web  bool
 	Port *int
 

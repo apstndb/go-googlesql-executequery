@@ -84,7 +84,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 
 	if cfg.Web {
-		port := 8080
+		port := executequery.DefaultWebPort
 		if cfg.Port != nil {
 			port = *cfg.Port
 		}
