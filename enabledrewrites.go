@@ -40,7 +40,7 @@ const (
 
 	// RewriteBaseDefaults uses NewAnalyzerOptions's defaults.
 	//
-	// Workaround [go-googlesql v0.2.1]: the static helper that
+	// Workaround [go-googlesql v0.2.2]: the static helper that
 	// returns upstream's DEFAULTS rewrite set is not exposed.
 	//
 	// Upstream C++ API:
@@ -195,7 +195,7 @@ func rewriteMap() map[string]googlesql.ResolvedASTRewrite {
 //
 // Because the wasm binding assigns different numeric enum values than
 // the committed proto (systematic +1 offset observed in go-googlesql
-// v0.2.1), we match by **name**, not by numeric value.
+// v0.2.2), we match by **name**, not by numeric value.
 func isRewriteInDevelopment(rw googlesql.ResolvedASTRewrite) bool {
 	m := rewriteAnnotations()
 	// go-googlesql's String() returns e.g. "ResolvedASTRewriteRewriteFlatten";

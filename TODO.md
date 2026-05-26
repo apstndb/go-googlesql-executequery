@@ -186,7 +186,7 @@ spell out the precise upstream change that unblocks each one.
 
 ### Wasm enum value offset (discovery)
 
-go-googlesql v0.2.1 (via `goccy/googlesql-wasm` v0.1.5) assigns
+go-googlesql v0.2.2 (via `goccy/googlesql-wasm` v0.1.6) assigns
 **different numeric values** to `LanguageFeature` and
 `ResolvedASTRewrite` enum members than the committed
 `googlesql/public/options.proto` — even though both derive from the
