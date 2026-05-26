@@ -52,7 +52,7 @@ resolved AST and execute result tables verbatim.
 - [x] `defaultWebPort` constant (8080) shared by CLI and docs comments.
 - [x] DESCRIBE missing object: match upstream `INVALID_ARGUMENT` error
       instead of boxed "Object not found" success output.
-- [ ] Web UI: wire `UseBoxGlyphs` / `OutputMode` from form (or document
+- [x] Web UI: wire `UseBoxGlyphs` / `OutputMode` from form (or document
       CLI-only).
 - [ ] `writer.go`: fix `Described` comment (DESCRIBE-only, not execute).
 - [ ] `--port` without `--web`: warn or reject (upstream ignores silently).
@@ -105,6 +105,8 @@ spell out the precise upstream change that unblocks each one.
             and a dropdown for catalog; parity is close but not exact.
       - [ ] No syntax highlighting in the SQL textarea (upstream uses
             highlight.js in the page template).
+      - [x] Advanced form wires `--output_mode` and `--use_box_glyphs`
+            for DESCRIBE (partial flag parity with CLI).
 - [ ] `DEFINE MACRO` / macro expansion.
       Needs `MacroCatalog` register/lookup methods plus
       `ParserOptions.SetMacroCatalog`. The `MacroCatalog` type is

@@ -166,6 +166,22 @@ const pageTemplate = `<!DOCTYPE html>
                 {{- end}}
               </select>
             </span>
+            <span class="select-options">
+              <label for="output-mode-select">Output mode (DESCRIBE):</label>
+              <select name="output_mode" id="output-mode-select">
+                <option value="">(default box)</option>
+                <option value="box">box</option>
+                <option value="json">json</option>
+              </select>
+            </span>
+            <span class="select-options">
+              <label for="use-box-glyphs-select">Box glyphs (DESCRIBE):</label>
+              <select name="use_box_glyphs" id="use-box-glyphs-select">
+                <option value="">(default Unicode)</option>
+                <option value="true">Unicode</option>
+                <option value="false">ASCII</option>
+              </select>
+            </span>
           </details>
         </div>
         <input type="submit" id="submit" value="Submit">

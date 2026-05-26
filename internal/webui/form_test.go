@@ -19,6 +19,8 @@ func TestConfigFromFormAdvanced(t *testing.T) {
 	form.Set("target_syntax_mode", "pipe")
 	form.Set("language-features", "NONE")
 	form.Set("ast-rewrites", "NONE")
+	form.Set("output_mode", "json")
+	form.Set("use_box_glyphs", "false")
 
 	req, err := http.NewRequest(http.MethodPost, "/run", strings.NewReader(form.Encode()))
 	if err != nil {
@@ -44,6 +46,12 @@ func TestConfigFromFormAdvanced(t *testing.T) {
 	}
 	if cfg.TargetSyntax != "pipe" {
 		t.Fatalf("target_syntax: %q", cfg.TargetSyntax)
+	}
+	if cfg.OutputMode != "json" {
+		t.Fatalf("output_mode: %q", cfg.OutputMode)
+	}
+	if cfg.UseBoxGlyphs == nil || *cfg.UseBoxGlyphs {
+		t.Fatalf("use_box_glyphs: %v", cfg.UseBoxGlyphs)
 	}
 	if err := cfg.Validate(); err == nil || !errors.Is(err, executequery.ErrUnsupportedFlag) {
 		t.Fatalf("expected unsupported target_syntax pipe: %v", err)

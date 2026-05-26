@@ -57,5 +57,19 @@ func configFromForm(r *http.Request) (executequery.Config, error) {
 		cfg.EnabledASTRewrites = rs
 	}
 
+	if v := strings.TrimSpace(r.FormValue("output_mode")); v != "" {
+		cfg.OutputMode = v
+	}
+	if v := strings.TrimSpace(r.FormValue("use_box_glyphs")); v != "" {
+		switch strings.ToLower(v) {
+		case "true", "1":
+			b := true
+			cfg.UseBoxGlyphs = &b
+		case "false", "0":
+			b := false
+			cfg.UseBoxGlyphs = &b
+		}
+	}
+
 	return cfg, nil
 }
