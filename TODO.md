@@ -45,7 +45,7 @@ resolved AST and execute result tables verbatim.
       (DESCRIBE-only today for `--output_mode` and `--use_box_glyphs`).
 - [x] `cmd/execute_query/flags.go` file header: stop claiming every
       unsupported flag carries `(NOT SUPPORTED ...)`.
-- [ ] `unsupported.go`: tighten `ReasonFlagOutputMode*` strings to say
+- [x] `unsupported.go`: tighten `ReasonFlagOutputMode*` strings to say
       box/json are DESCRIBE-only; textproto/json-for-analyze still blocked.
 - [ ] `cmd/execute_query/register.go`: move `output_mode` out of the
       "Unsupported sinks" comment block; group supported partial flags.

@@ -74,11 +74,10 @@ const ReasonFlagTargetSyntax = "" +
 //
 // Why unsupported: textproto would require serializing result values to
 // protocol buffer text; the Go port does not implement that path yet.
-// JSON for arbitrary analyze/parse output likewise requires AST/Resolved
-// Serialize, which go-googlesql does not expose (see also
-// ReasonFlagOutputModeJSONNonDescribe).
+// box and json are partially wired for catalog DESCRIBE only (see
+// ReasonFlagOutputModeJSONNonDescribe for json on other statements).
 const ReasonFlagOutputModeFormat = "" +
-	"this Go port only implements --output_mode=box|json (and default); textproto is not implemented"
+	"--output_mode=textproto is not implemented; box and json apply to DESCRIBE catalog output only (not parse/analyze or execute tables)"
 
 // ReasonFlagOutputModeJSONNonDescribe: --output_mode=json with statements
 // other than catalog-backed DESCRIBE (which emits JSON wrapping plain text).
@@ -89,7 +88,7 @@ const ReasonFlagOutputModeFormat = "" +
 // Unblocked when: go-googlesql exposes Serialize on AST and Resolved nodes,
 // or equivalent JSON emission APIs.
 const ReasonFlagOutputModeJSONNonDescribe = "" +
-	"--output_mode=json is implemented only for DESCRIBE catalog lookup here; JSON for analyze/parse requires AST/Resolved Serialize, which go-googlesql does not expose"
+	"--output_mode=json for parse/analyze requires AST/Resolved Serialize, which go-googlesql does not expose (json for DESCRIBE catalog lookup is supported)"
 
 // ReasonFlagTableSpec: upstream's `--table_spec` registers tables
 // from CSV / binproto / textproto files for execute mode to query.
