@@ -5,14 +5,14 @@ A Go-native port of upstream
 [`execute_query`](https://github.com/google/googlesql/blob/master/execute_query.md)
 tool, built on top of
 [`go-googlesql`](https://github.com/goccy/go-googlesql) (pure-Go
-GoogleSQL bindings via wazero — no cgo).
+GoogleSQL bindings via wasm2go — no cgo).
 
 This repository ships:
 
 - `execute_query` — a CLI binary that mirrors the upstream flag surface.
 - `executequery` — an exported Go package usable as a library.
 - `executequery/cache` — a small helper that resolves a safe,
-  per-user, per-`go-googlesql`-version wazero compilation-cache directory.
+  per-user, per-`go-googlesql`-version cache directory.
 
 ## Status
 

@@ -135,17 +135,23 @@ const helpUseBoxGlyphs = "" +
 // Go-port-specific flag help (not from upstream).
 
 const helpCacheDir = "" +
-	"Directory used as wazero's compilation cache for the embedded " +
-	"GoogleSQL wasm module. When unset, defaults to a per-user, " +
-	"per-go-googlesql-version directory under os.UserCacheDir()."
+	"Directory used as the googlesql cache directory. With wasm2go " +
+	"(v0.2.3+), the engine is transpiled to pure Go and has no " +
+	"compilation cache; this directory is currently unused. When " +
+	"unset, defaults to a per-user, per-go-googlesql-version " +
+	"directory under os.UserCacheDir()."
 
 const helpNoCache = "" +
-	"Disable the on-disk wazero compilation cache. Forces interpreter " +
-	"mode (slower at runtime; no native-code cache to manage)."
+	"Disable the on-disk cache. With wasm2go (v0.2.3+), the engine " +
+	"has no compilation cache; this flag is a no-op retained for " +
+	"backward compatibility."
 
 const helpCompilationMode = "" +
 	"wazero compilation mode for the embedded GoogleSQL wasm module: " +
-	"'compiler' (default; native code) or 'interpreter' (slower; less RAM)."
+	"'compiler' (default; native code) or 'interpreter' (slower; less RAM)." +
+	"\n\n(NOT SUPPORTED in this Go port of go-googlesql: the wasm2go " +
+	"engine (v0.2.3+) is transpiled to pure Go and has no compilation " +
+	"mode. This flag is a no-op retained for backward compatibility.)"
 
 const helpSQLFile = "" +
 	"Read SQL from the given file instead of the positional argument. " +

@@ -12,8 +12,6 @@ import (
 	"os"
 	"strings"
 
-	googlesql "github.com/goccy/go-googlesql"
-
 	executequery "github.com/apstndb/go-googlesql-executequery"
 	"github.com/apstndb/go-googlesql-executequery/cache"
 	"github.com/apstndb/go-googlesql-executequery/internal/webui"
@@ -120,14 +118,6 @@ func setupRuntime(rf *registeredFlags) error {
 	}
 	if rf.noCache {
 		opts = append(opts, cache.Disable())
-	}
-	switch strings.ToLower(rf.compilationMode) {
-	case "", "compiler":
-		opts = append(opts, cache.WithCompilationMode(googlesql.CompilationModeCompiler))
-	case "interpreter":
-		opts = append(opts, cache.WithCompilationMode(googlesql.CompilationModeInterpreter))
-	default:
-		return fmt.Errorf("unknown --compilation_mode %q", rf.compilationMode)
 	}
 	return cache.Setup(opts...)
 }

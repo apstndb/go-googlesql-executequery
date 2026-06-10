@@ -175,7 +175,8 @@ spell out the precise upstream change that unblocks each one.
       (currently `"2"`); avoid surprises from major upgrades.
 - [x] Consider an `actions/cache@v4` step in CI for the wazero
       compilation cache directory, to amortise the ~3 s wasm
-      compile across runs.
+      compile across runs. (Removed with wasm2go switch — no
+      compilation cache exists.)
 
 ## Protobuf Code Generation (protoc-gen-go)
 
@@ -186,7 +187,7 @@ spell out the precise upstream change that unblocks each one.
 
 ### Wasm enum value offset (discovery)
 
-go-googlesql v0.2.2 (via `goccy/googlesql-wasm` v0.1.6) assigns
+go-googlesql v0.2.3+ (wasm2go via `goccy/googlesqlwasm2go` v0.1.0) assigns
 **different numeric values** to `LanguageFeature` and
 `ResolvedASTRewrite` enum members than the committed
 `googlesql/public/options.proto` — even though both derive from the

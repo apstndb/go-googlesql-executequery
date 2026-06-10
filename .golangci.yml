@@ -1,7 +1,7 @@
 version: "2"
 
 run:
-  # macOS CI runners can exceed 5m on cold cache (wazero compile + parallel
+  # macOS CI runners can exceed 5m on cold cache (wasm2go compile + parallel
   # Go work competing with lint); keep headroom for golangci-lint package load.
   timeout: 15m
 

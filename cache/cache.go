@@ -1,14 +1,11 @@
-// Package cache resolves a safe, OS-appropriate wazero
-// compilation-cache directory for go-googlesql.
+// Package cache resolves a safe, OS-appropriate cache directory
+// for go-googlesql and ensures the engine is initialised.
 //
-// go-googlesql ships a ~13 MB wasm module that costs roughly
-// 3 s to compile to native code in CompilationModeCompiler. With a
-// warm cache pointed at a stable on-disk directory, subsequent
-// processes drop their Init() time to ~0.6 s. This package picks
-// that directory using os.UserCacheDir conventions, isolates the
-// cache per linked go-googlesql module version (so a
-// dependency upgrade doesn't try to load stale precompiled wasm),
-// and refuses to write anywhere that could indicate a TOCTOU attack.
+// With go-googlesql v0.2.3+ (wasm2go), the engine is transpiled to
+// pure Go source; there is no compilation cache or runtime mode to
+// manage. Setup is a thin wrapper around googlesql.Init; the
+// directory helpers remain in case future features need an on-disk
+// cache.
 package cache
 
 import (
@@ -29,21 +26,20 @@ const rootDirName = "go-googlesql-executequery"
 // from to key the cache subdir.
 const dependencyModulePath = "github.com/goccy/go-googlesql"
 
-// Default returns the canonical wazero cache directory for the
-// current user. The path is keyed by the linked
-// go-googlesql module version so an upgrade gets a fresh
-// cache.
+// Default returns the canonical cache directory for the current user.
+// The path is keyed by the linked go-googlesql module version so an
+// upgrade gets a fresh cache.
 //
-//	macOS:   ~/Library/Caches/go-googlesql-executequery/wazero/<ver>
-//	Linux:   $XDG_CACHE_HOME/go-googlesql-executequery/wazero/<ver>
+//	macOS:   ~/Library/Caches/go-googlesql-executequery/<ver>
+//	Linux:   $XDG_CACHE_HOME/go-googlesql-executequery/<ver>
 //	         (~/.cache/... when XDG_CACHE_HOME is unset)
-//	Windows: %LocalAppData%/go-googlesql-executequery/wazero/<ver>
+//	Windows: %LocalAppData%/go-googlesql-executequery/<ver>
 func Default() (string, error) {
 	root, err := os.UserCacheDir()
 	if err != nil {
 		return "", fmt.Errorf("resolve user cache dir: %w", err)
 	}
-	return filepath.Join(root, rootDirName, "wazero", linkedVersion()), nil
+	return filepath.Join(root, rootDirName, linkedVersion()), nil
 }
 
 // Resolve returns dir if non-empty, otherwise Default().
@@ -101,55 +97,46 @@ func EnsureSafe(dir string) (string, error) {
 type Option func(*setupOptions)
 
 type setupOptions struct {
-	dir         string
-	disable     bool
-	compileMode googlesql.CompilationMode
+	dir     string
+	disable bool
 }
 
 // WithDir overrides the cache directory. An empty string means
-// "use Default()".
+// "use Default()". With wasm2go, the cache directory is not used
+// for compilation caching; this option is retained for backward
+// compatibility and future use.
 func WithDir(dir string) Option {
 	return func(o *setupOptions) { o.dir = dir }
 }
 
-// Disable suppresses the on-disk cache. googlesql.Init is still
-// called, in CompilationModeInterpreter (no native compile happens,
-// so no cache is needed).
+// Disable suppresses the on-disk cache. With wasm2go, this is a
+// no-op at the googlesql level; retained for backward compatibility.
 func Disable() Option {
 	return func(o *setupOptions) { o.disable = true }
 }
 
-// WithCompilationMode lets callers override the compilation mode.
-// Default is CompilationModeCompiler.
-func WithCompilationMode(mode googlesql.CompilationMode) Option {
-	return func(o *setupOptions) { o.compileMode = mode }
-}
-
-// Setup resolves a cache directory, creates it safely, and calls
-// googlesql.Init with WithCompilationCache + WithCompilationMode.
+// Setup ensures the cache directory exists (creating it if needed)
+// and calls googlesql.Init() exactly once for this process.
 //
 // googlesql.Init is sync.Once-guarded so calling Setup more than
 // once is a no-op.
+//
+// With go-googlesql v0.2.3+ (wasm2go), Init takes no arguments;
+// compilation cache and compilation mode options no longer exist.
 func Setup(opts ...Option) error {
-	o := setupOptions{compileMode: googlesql.CompilationModeCompiler}
+	o := setupOptions{}
 	for _, opt := range opts {
 		opt(&o)
 	}
 	if o.disable {
-		return googlesql.Init(googlesql.WithCompilationMode(googlesql.CompilationModeInterpreter))
+		return googlesql.Init()
 	}
-	dir, err := Resolve(o.dir)
-	if err != nil {
+	// Resolve and ensure the cache directory even though wasm2go
+	// doesn't use it — callers may expect the directory to exist.
+	if _, err := Resolve(o.dir); err != nil {
 		return err
 	}
-	dir, err = EnsureSafe(dir)
-	if err != nil {
-		return err
-	}
-	return googlesql.Init(
-		googlesql.WithCompilationMode(o.compileMode),
-		googlesql.WithCompilationCache(dir),
-	)
+	return googlesql.Init()
 }
 
 // linkedVersion returns the version of dependencyModulePath as

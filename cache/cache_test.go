@@ -24,8 +24,8 @@ func TestDefaultUnderUserCacheDir(t *testing.T) {
 	if !strings.HasPrefix(got, dir+string(filepath.Separator)) {
 		t.Errorf("Default() = %q; want a path under %q", got, dir)
 	}
-	if !strings.Contains(got, filepath.Join("go-googlesql-executequery", "wazero")) {
-		t.Errorf("Default() = %q; want path to include go-googlesql-executequery/wazero", got)
+	if !strings.Contains(got, filepath.Join("go-googlesql-executequery")) {
+		t.Errorf("Default() = %q; want path to include go-googlesql-executequery", got)
 	}
 }
 
@@ -53,7 +53,7 @@ func TestEnsureSafeRejectsNonDirectory(t *testing.T) {
 func TestEnsureSafeCreatesMissingDir(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", root)
-	target := filepath.Join(root, "go-googlesql-executequery", "wazero", "vtest")
+	target := filepath.Join(root, "go-googlesql-executequery", "vtest")
 	got, err := cache.EnsureSafe(target)
 	if err != nil {
 		t.Fatalf("EnsureSafe: %v", err)
@@ -74,7 +74,7 @@ func TestEnsureSafeRejectsSymlinkOutOfRoot(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", root)
 	outside := t.TempDir() // separate tempdir; outside the cache root
-	link := filepath.Join(root, "go-googlesql-executequery", "wazero", "vtest")
+	link := filepath.Join(root, "go-googlesql-executequery", "vtest")
 	if err := os.MkdirAll(filepath.Dir(link), 0o700); err != nil {
 		t.Fatalf("mkdirall: %v", err)
 	}

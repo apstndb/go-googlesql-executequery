@@ -144,8 +144,11 @@ Always resolve through `cache.Default()` or honour `--cache_dir`.
 Never write under `/tmp` or the current working directory.
 
 The cache subdir is keyed by the linked `go-googlesql` module
-version (read from `runtime/debug.ReadBuildInfo`) — the wasm ABI
-binds to upstream, not to this wrapper.
+version (read from `runtime/debug.ReadBuildInfo`). With go-googlesql
+v0.2.3+ (wasm2go), `googlesql.Init()` takes no arguments and there
+is no wazero compilation cache — `cache.Setup` only ensures the
+directory exists and calls `Init`. `--cache_dir`, `--no_cache`, and
+`--compilation_mode` remain as backward-compatible no-ops.
 
 ## Investigation dependencies
 
@@ -179,7 +182,7 @@ write the comment as an implementation note, not a workaround.
 Use this shape:
 
 ```go
-// Workaround [go-googlesql v0.2.2]: <one-line bug summary>.
+// Workaround [go-googlesql v0.2.3]: <one-line bug summary>.
 //
 // Upstream C++ API: <fully-qualified C++ symbol(s)>
 //   (see third_party/googlesql/<path>.h).
@@ -197,7 +200,7 @@ phrasing so users and code readers see consistent reasoning.
 
 ## go-googlesql gotchas
 
-Quirks of `go-googlesql` v0.2.2 that are not obvious from the
+Quirks of `go-googlesql` v0.2.3 that are not obvious from the
 public API and have already cost real debugging time:
 
 - `ParserOptions.SetLanguageOptions(lo)` *moves-from* its argument on
