@@ -1,7 +1,7 @@
 // Package cache resolves a safe, OS-appropriate cache directory
 // for go-googlesql and ensures the engine is initialised.
 //
-// With go-googlesql v0.2.3+ (wasm2go), the engine is transpiled to
+// With go-googlesql v0.3.0+ (wasm2go), the engine is transpiled to
 // pure Go source; there is no compilation cache or runtime mode to
 // manage. Setup is a thin wrapper around googlesql.Init; the
 // directory helpers remain in case future features need an on-disk
@@ -121,7 +121,7 @@ func Disable() Option {
 // googlesql.Init is sync.Once-guarded so calling Setup more than
 // once is a no-op.
 //
-// With go-googlesql v0.2.3+ (wasm2go), Init takes no arguments;
+// With go-googlesql v0.3.0+ (wasm2go), Init takes no arguments;
 // compilation cache and compilation mode options no longer exist.
 func Setup(opts ...Option) error {
 	o := setupOptions{}

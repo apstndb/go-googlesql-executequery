@@ -136,13 +136,13 @@ const helpUseBoxGlyphs = "" +
 
 const helpCacheDir = "" +
 	"Directory used as the googlesql cache directory. With wasm2go " +
-	"(v0.2.3+), the engine is transpiled to pure Go and has no " +
+	"(v0.3.0+), the engine is transpiled to pure Go and has no " +
 	"compilation cache; this directory is currently unused. When " +
 	"unset, defaults to a per-user, per-go-googlesql-version " +
 	"directory under os.UserCacheDir()."
 
 const helpNoCache = "" +
-	"Disable the on-disk cache. With wasm2go (v0.2.3+), the engine " +
+	"Disable the on-disk cache. With wasm2go (v0.3.0+), the engine " +
 	"has no compilation cache; this flag is a no-op retained for " +
 	"backward compatibility."
 
@@ -150,7 +150,7 @@ const helpCompilationMode = "" +
 	"wazero compilation mode for the embedded GoogleSQL wasm module: " +
 	"'compiler' (default; native code) or 'interpreter' (slower; less RAM)." +
 	"\n\n(NOT SUPPORTED in this Go port of go-googlesql: the wasm2go " +
-	"engine (v0.2.3+) is transpiled to pure Go and has no compilation " +
+	"engine (v0.3.0+) is transpiled to pure Go and has no compilation " +
 	"mode. This flag is a no-op retained for backward compatibility.)"
 
 const helpSQLFile = "" +
