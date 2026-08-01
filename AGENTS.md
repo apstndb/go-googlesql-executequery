@@ -182,7 +182,7 @@ write the comment as an implementation note, not a workaround.
 Use this shape:
 
 ```go
-// Workaround [go-googlesql v0.3.0]: <one-line bug summary>.
+// Workaround [go-googlesql v0.4.0]: <one-line bug summary>.
 //
 // Upstream C++ API: <fully-qualified C++ symbol(s)>
 //   (see third_party/googlesql/<path>.h).
@@ -200,7 +200,7 @@ phrasing so users and code readers see consistent reasoning.
 
 ## go-googlesql gotchas
 
-Quirks of `go-googlesql` v0.3.0 that are not obvious from the
+Quirks of `go-googlesql` v0.4.0 that are not obvious from the
 public API and have already cost real debugging time:
 
 - `ParserOptions.SetLanguageOptions(lo)` *moves-from* its argument on
