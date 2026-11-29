@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"mime"
+	"net"
 	"net/http"
 	"strings"
 
@@ -16,7 +17,7 @@ type Server struct {
 	port int
 }
 
-// NewServer creates a web UI server listening on port.
+// NewServer creates a web UI server for the IPv4 loopback address at port.
 func NewServer(port int) *Server {
 	return &Server{port: port}
 }
@@ -31,9 +32,16 @@ func (s *Server) Handler() http.Handler {
 
 // Run starts the HTTP server and blocks until it shuts down.
 func (s *Server) Run() error {
-	addr := fmt.Sprintf(":%d", s.port)
-	fmt.Printf("Listening on http://localhost%s\n", addr)
-	return http.ListenAndServe(addr, s.Handler())
+	listener, err := s.listen()
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Listening on http://%s\n", listener.Addr())
+	return http.Serve(listener, s.Handler())
+}
+
+func (s *Server) listen() (net.Listener, error) {
+	return net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", s.port))
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {

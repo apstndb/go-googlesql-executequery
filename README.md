@@ -46,7 +46,8 @@ Catalog-backed `DESCRIBE` works with `--catalog=sample`, `tpch`, or
 `tpch_graph` (the latter needs
 `--enabled_language_features=ALL_MINUS_DEV,+FEATURE_ROW_TYPE`).
 
-The `--web` flag runs a local HTTP UI (`--port` defaults to `8080`).
+The `--web` flag runs an HTTP UI on the IPv4 loopback address
+`127.0.0.1` (`--port` defaults to `8080`).
 Parse, unparse, and analyze are available in the browser; execute and
 explain remain unsupported in both CLI and web UI.
 
@@ -69,7 +70,7 @@ mise run build                     # produces bin/execute_query
 bin/execute_query --mode=parse 'SELECT 1+1'
 bin/execute_query --mode=analyze --catalog=tpch 'SELECT count(*) FROM Orders'
 bin/execute_query --catalog=tpch 'DESCRIBE Orders'
-bin/execute_query --web --port=8080   # local UI at http://localhost:8080
+bin/execute_query --web --port=8080   # local UI at http://127.0.0.1:8080
 ```
 
 `mise run ci` runs lint, tests, and build.
